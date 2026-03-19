@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life Values & Wheel of Life</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f0f1a; color: #e8e8f0; min-height: 100vh; }
+
+  .screen { display: none; padding: 40px 20px; max-width: 860px; margin: 0 auto; }
+  .screen.active { display: block; }
+
+  h1 { font-size: 2.2rem; font-weight: 700; background: linear-gradient(135deg, #a78bfa, #60a5fa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px; }
+  h2 { font-size: 1.5rem; color: #a78bfa; margin-bottom: 8px; }
+  p { color: #9ca3af; line-height: 1.7; margin-bottom: 16px; }
+
+  .btn {
+    display: inline-block; padding: 12px 28px; border-radius: 10px; border: none; cursor: pointer;
+    font-size: 0.95rem; font-weight: 600; transition: all 0.2s;
+  }
+  .btn-primary { background: linear-gradient(135deg, #a78bfa, #60a5fa); color: white; }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(167,139,250,0.4); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-secondary { background: rgba(255,255,255,0.08); color: #e8e8f0; border: 1px solid rgba(255,255,255,0.15); }
+  .btn-secondary:hover { background: rgba(255,255,255,0.14); }
+
+  /* Welcome */
+  .hero { text-align: center; padding: 60px 0 40px; }
+  .hero-icon { font-size: 4rem; margin-bottom: 20px; }
+
+  /* Progress */
+  .progress-bar { display: flex; gap: 8px; justify-content: center; margin-bottom: 28px; }
+  .progress-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.2); transition: background 0.3s; }
+  .progress-dot.active { background: #a78bfa; }
+  .progress-dot.done { background: #60a5fa; }
+
+  /* Phase label */
+  .phase-label {
+    display: inline-block; padding: 4px 12px; border-radius: 20px;
+    background: rgba(167,139,250,0.15); color: #a78bfa; font-size: 0.8rem;
+    font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 12px;
+  }
+
+  /* Values grid */
+  .values-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 20px 0; }
+
+  .value-card {
+    position: relative;
+    padding: 14px 12px; border-radius: 10px;
+    background: rgba(255,255,255,0.05);
+    border: 2px solid rgba(255,255,255,0.08);
+    cursor: pointer; text-align: center;
+    transition: all 0.18s; font-size: 0.88rem; color: #d1d5db;
+    user-select: none;
+  }
+  .value-card:hover { border-color: #a78bfa; background: rgba(167,139,250,0.1); color: #e8e8f0; }
+  .value-card.kept { border-color: #34d399; background: rgba(52,211,153,0.15); color: #e8e8f0; }
+  .value-card.kept:hover { border-color: #6ee7b7; }
+  .value-card.top { border-color: #a78bfa; background: rgba(167,139,250,0.2); color: #e8e8f0; }
+  .value-card.top:hover { border-color: #c4b5fd; }
+  .value-card .emoji { font-size: 1.4rem; display: block; margin-bottom: 5px; }
+  .value-card .vname { font-weight: 600; }
+
+  /* Tooltip */
+  .value-card .tooltip {
+    display: none;
+    position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+    background: #1e1e35; border: 1px solid rgba(167,139,250,0.4);
+    color: #d1d5db; font-size: 0.78rem; line-height: 1.5;
+    padding: 10px 12px; border-radius: 8px; width: 200px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    z-index: 100; pointer-events: none; text-align: left;
+  }
+  .value-card .tooltip::after {
+    content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+    border: 6px solid transparent; border-top-color: rgba(167,139,250,0.4);
+  }
+  .value-card:hover .tooltip { display: block; }
+
+  /* Counter bar */
+  .counter-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(255,255,255,0.04); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px;
+  }
+  .counter-bar .count { color: #a78bfa; font-weight: 700; font-size: 1.1rem; }
+  .counter-bar .hint { color: #6b7280; font-size: 0.85rem; }
+
+  /* Step indicator */
+  .step-indicator {
+    display: flex; gap: 0; margin-bottom: 24px; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08);
+  }
+  .step-indicator .step {
+    flex: 1; padding: 10px; text-align: center; font-size: 0.78rem; font-weight: 600;
+    background: rgba(255,255,255,0.03); color: #6b7280; border-right: 1px solid rgba(255,255,255,0.08);
+  }
+  .step-indicator .step:last-child { border-right: none; }
+  .step-indicator .step.active { background: rgba(167,139,250,0.15); color: #a78bfa; }
+  .step-indicator .step.done { background: rgba(96,165,250,0.1); color: #60a5fa; }
+
+  /* Coaching prompt */
+  .coaching-prompt {
+    background: linear-gradient(135deg, rgba(167,139,250,0.1), rgba(96,165,250,0.08));
+    border-left: 3px solid #a78bfa; border-radius: 0 10px 10px 0;
+    padding: 14px 16px; margin-bottom: 20px; color: #c4b5fd; font-style: italic; font-size: 0.92rem;
+  }
+
+  /* Wheel */
+  .wheel-areas { display: flex; flex-direction: column; gap: 16px; margin: 20px 0; }
+  .area-row { background: rgba(255,255,255,0.04); border-radius: 12px; padding: 14px 18px; }
+  .area-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .area-name { font-weight: 600; font-size: 0.95rem; }
+  .area-score { font-size: 1.1rem; font-weight: 700; color: #a78bfa; min-width: 32px; text-align: right; }
+  .area-desc { font-size: 0.8rem; color: #6b7280; margin-bottom: 10px; line-height: 1.5; }
+  .area-info-icon { font-size: 0.75rem; color: #6b7280; cursor: help; margin-left: 4px; }
+  .score-level-row { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; margin-bottom: 8px; }
+  .score-band { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; }
+  .score-level-text { font-size: 0.8rem; color: #9ca3af; line-height: 1.5; }
+  .area-related-values { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+  .rvlabel { font-size: 0.72rem; color: #6b7280; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+  .rv-tag { font-size: 0.72rem; padding: 2px 8px; border-radius: 10px; background: rgba(255,255,255,0.06); color: #9ca3af; border: 1px solid rgba(255,255,255,0.08); }
+
+  input[type=range] {
+    width: 100%; -webkit-appearance: none; height: 6px; border-radius: 3px;
+    background: rgba(255,255,255,0.1); outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+    background: linear-gradient(135deg, #a78bfa, #60a5fa); cursor: pointer;
+  }
+
+  /* Canvas */
+  canvas { display: block; margin: 0 auto; max-width: 100%; }
+
+  /* Results */
+  .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 20px 0; }
+  .result-card { background: rgba(255,255,255,0.05); border-radius: 12px; padding: 18px; border: 1px solid rgba(255,255,255,0.08); }
+  .result-card h3 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: #6b7280; margin-bottom: 8px; }
+  .result-card p { color: #e8e8f0; font-size: 0.95rem; margin: 0; }
+  .insight-box { background: linear-gradient(135deg, rgba(167,139,250,0.12), rgba(96,165,250,0.12)); border: 1px solid rgba(167,139,250,0.3); border-radius: 12px; padding: 20px; margin: 16px 0; }
+  .insight-box p { color: #e8e8f0; margin: 0; }
+
+  /* Values display in results */
+  .core-values-display { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .core-value-pill {
+    padding: 6px 14px; border-radius: 20px;
+    background: rgba(167,139,250,0.2); border: 1px solid rgba(167,139,250,0.4);
+    color: #c4b5fd; font-size: 0.85rem; font-weight: 600;
+  }
+
+  /* Section dividers */
+  .section-divider { margin: 36px 0 20px; padding: 20px 24px; border-radius: 14px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); }
+  .section-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #6b7280; margin-bottom: 6px; }
+  .section-title { font-size: 1.4rem; color: #e8e8f0; font-weight: 700; margin-bottom: 6px; }
+  .section-subtitle { color: #6b7280; font-size: 0.88rem; margin: 0; }
+
+  /* Values portrait */
+  .values-portrait-grid { display: flex; flex-direction: column; gap: 14px; margin: 0 0 16px; }
+  .vp-card { background: rgba(255,255,255,0.04); border-radius: 12px; padding: 18px; border: 1px solid rgba(255,255,255,0.08); }
+  .vp-header { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .vp-emoji { font-size: 2rem; }
+  .vp-name { font-size: 1.1rem; font-weight: 700; color: #e8e8f0; }
+  .vp-archetype { font-size: 0.78rem; color: #a78bfa; font-style: italic; margin-top: 2px; }
+  .vp-section { margin-bottom: 10px; }
+  .vp-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: #6b7280; display: block; margin-bottom: 3px; }
+  .vp-text { color: #d1d5db; font-size: 0.88rem; line-height: 1.65; margin: 0; }
+  .vp-align { font-size: 0.82rem; padding: 8px 12px; border-radius: 8px; margin-top: 8px; line-height: 1.5; }
+  .vp-align.aligned { background: rgba(52,211,153,0.1); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.2); }
+  .vp-align.misaligned { background: rgba(251,191,36,0.1); color: #fcd34d; border: 1px solid rgba(251,191,36,0.2); }
+
+  /* Analysis blocks */
+  .analysis-block { background: rgba(255,255,255,0.03); border-radius: 14px; padding: 22px; border-left: 3px solid; margin: 14px 0; }
+  .ab-title { font-size: 1rem; font-weight: 700; margin-bottom: 10px; }
+  .ab-intro { color: #9ca3af; font-size: 0.88rem; margin-bottom: 14px; line-height: 1.6; }
+  .ab-sub { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 10px; }
+
+  /* Synergies */
+  .synergy-row { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .synergy-row:last-child { border-bottom: none; }
+  .synergy-pair { font-size: 0.8rem; font-weight: 700; color: #a78bfa; min-width: 160px; flex-shrink: 0; }
+  .synergy-text { font-size: 0.85rem; color: #d1d5db; line-height: 1.6; }
+
+  /* Alignment */
+  .alignment-row { display: flex; gap: 12px; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 0.85rem; line-height: 1.6; }
+  .aligned-row { background: rgba(52,211,153,0.07); color: #d1d5db; }
+  .gap-row { background: rgba(248,113,113,0.07); color: #d1d5db; }
+  .ar-icon { flex-shrink: 0; font-size: 0.9rem; margin-top: 2px; }
+
+  /* Affirmations */
+  .affirmation-row { display: flex; gap: 16px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .affirmation-row:last-child { border-bottom: none; }
+  .affirmation-num { font-size: 0.72rem; font-weight: 700; color: #34d399; min-width: 20px; margin-top: 4px; }
+  .affirmation-text { color: #e8e8f0; font-size: 0.9rem; font-style: italic; line-height: 1.7; margin: 0; }
+
+  /* Band summary */
+  .band-summary { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+  .band-item { display: flex; justify-content: space-between; padding: 8px 14px; border-radius: 8px; background: rgba(255,255,255,0.03); border-left: 3px solid; font-size: 0.83rem; color: #d1d5db; }
+  .band-item span:first-child { font-weight: 700; }
+
+  /* Area analysis */
+  .area-analysis-row { padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .area-analysis-row:last-child { border-bottom: none; }
+  .aar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .aar-name { font-weight: 700; font-size: 0.95rem; }
+  .aar-score { font-size: 0.8rem; font-weight: 700; }
+  .aar-text { color: #d1d5db; font-size: 0.87rem; line-height: 1.7; margin: 0 0 6px; }
+  .aar-values { font-size: 0.78rem; color: #a78bfa; font-style: italic; }
+
+  /* Action plan */
+  .action-row { display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .action-row:last-child { border-bottom: none; }
+  .action-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 2px; }
+  .action-title { font-weight: 700; font-size: 0.88rem; color: #e8e8f0; margin-bottom: 4px; }
+  .action-text { font-size: 0.85rem; color: #d1d5db; line-height: 1.65; }
+
+  .nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; }
+  @media (max-width: 600px) { .results-grid { grid-template-columns: 1fr; } h1 { font-size: 1.7rem; } .values-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); } .synergy-row { flex-direction: column; gap: 4px; } .synergy-pair { min-width: unset; } }
+</style>
+</head>
+<body>
+
+<!-- Screen 0: Welcome -->
+<div class="screen active" id="screen-0">
+  <div class="hero">
+    <div class="hero-icon">🌟</div>
+    <h1>Life Values Coach</h1>
+    <p style="font-size:1.05rem; max-width:520px; margin:0 auto 32px;">
+      Discover your core values through a guided card-sorting exercise, then see how balanced your life truly is.
+    </p>
+    <button class="btn btn-primary" onclick="goTo('1a')">Begin Your Journey →</button>
+  </div>
+  <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:40px;">
+    <div style="text-align:center; padding:20px; background:rgba(255,255,255,0.04); border-radius:12px;">
+      <div style="font-size:2rem;">🃏</div>
+      <p style="margin-top:8px; font-size:0.88rem;">Sort 55 values cards — keep what fits you</p>
+    </div>
+    <div style="text-align:center; padding:20px; background:rgba(255,255,255,0.04); border-radius:12px;">
+      <div style="font-size:2rem;">🎯</div>
+      <p style="margin-top:8px; font-size:0.88rem;">Funnel down to your Top 5 core values</p>
+    </div>
+    <div style="text-align:center; padding:20px; background:rgba(255,255,255,0.04); border-radius:12px;">
+      <div style="font-size:2rem;">⚖️</div>
+      <p style="margin-top:8px; font-size:0.88rem;">Rate your wheel of life &amp; get insights</p>
+    </div>
+  </div>
+</div>
+
+<!-- Screen 1A: Sort — Keep or Discard -->
+<div class="screen" id="screen-1a">
+  <div class="progress-bar">
+    <div class="progress-dot active"></div>
+    <div class="progress-dot"></div>
+    <div class="progress-dot"></div>
+    <div class="progress-dot"></div>
+    <div class="progress-dot"></div>
+  </div>
+  <div class="phase-label">Step 1 of 4 — Sort</div>
+  <h2>Which values fit you?</h2>
+  <div class="step-indicator">
+    <div class="step active">1. Sort</div>
+    <div class="step">2. Narrow to 15</div>
+    <div class="step">3. Narrow to 10</div>
+    <div class="step">4. Top 5</div>
+  </div>
+  <div class="coaching-prompt">
+    "Click any value that resonates with who you are or who you aspire to be. Don't overthink it — trust your gut."
+  </div>
+  <div class="counter-bar">
+    <span class="hint">Hover a card to learn what it means</span>
+    <span><span class="count" id="sort-count">0</span> kept</span>
+  </div>
+  <div class="values-grid" id="sort-grid"></div>
+  <div class="nav-row">
+    <button class="btn btn-secondary" onclick="goTo(0)">← Back</button>
+    <button class="btn btn-primary" id="btn-sort-next" onclick="goToNarrow15()" disabled>Next: Narrow Down →</button>
+  </div>
+</div>
+
+<!-- Screen 1B: Narrow to 15 -->
+<div class="screen" id="screen-1b">
+  <div class="progress-bar">
+    <div class="progress-dot done"></div>
+    <div class="progress-dot active"></div>
+    <div class="progress-dot"></div>
+    <div class="progress-dot"></div>
+    <div class="progress-dot"></div>
+  </div>
+  <div class="phase-label">Step 2 of 4 — Narrow to 15</div>
+  <h2>Which are most essential?</h2>
+  <div class="step-indicator">
+    <div class="step done">1. Sort ✓</div>
+    <div class="step active">2. Narrow to 15</div>
+    <div class="step">3. Narrow to 10</div>
+    <div class="step">4. Top 5</div>
+  </div>
+  <div class="coaching-prompt">
+    "Which of these would you refuse to compromise on, even when life gets hard? Deselect the ones you could live without."
+  </div>
+  <div class="counter-bar">
+    <span class="hint" id="narrow15-hint"></span>
+    <span><span class="count" id="narrow15-count">0</span> / 15 selected</span>
+  </div>
+  <div class="values-grid" id="narrow15-grid"></div>
+  <div class="nav-row">
+    <button class="btn btn-secondary" onclick="goTo('1a')">← Back</button>
+    <button class="btn btn-primary" id="btn-15-next" onclick="goToNarrow10()" disabled>Next: Narrow to 10 →</button>
+  </div>
+</div>
+
+<!-- Screen 1C: Narrow to 10 -->
+<div class="screen" id="screen-1c">
+  <div class="progress-bar">
+    <div class="progress-dot done"></div>
+    <div class="progress-dot done"></div>
+    <div class="progress-dot active"></div>
+    <div class="progress-dot"></div>
+    <div class="progress-dot"></div>
+  </div>
+  <div class="phase-label">Step 3 of 4 — Narrow to 10</div>
+  <h2>Getting closer to your core...</h2>
+  <div class="step-indicator">
+    <div class="step done">1. Sort ✓</div>
+    <div class="step done">2. Narrow to 15 ✓</div>
+    <div class="step active">3. Narrow to 10</div>
+    <div class="step">4. Top 5</div>
+  </div>
+  <div class="coaching-prompt">
+    "Imagine your life is a chapter book. These values write the story. Which 10 would define every chapter?"
+  </div>
+  <div class="counter-bar">
+    <span class="hint" id="narrow10-hint"></span>
+    <span><span class="count" id="narrow10-count">0</span> / 10 selected</span>
+  </div>
+  <div class="values-grid" id="narrow10-grid"></div>
+  <div class="nav-row">
+    <button class="btn btn-secondary" onclick="goTo('1b')">← Back</button>
+    <button class="btn btn-primary" id="btn-10-next" onclick="goToTop5()" disabled>Next: Find Your Top 5 →</button>
+  </div>
+</div>
+
+<!-- Screen 1D: Top 5 -->
+<div class="screen" id="screen-1d">
+  <div class="progress-bar">
+    <div class="progress-dot done"></div>
+    <div class="progress-dot done"></div>
+    <div class="progress-dot done"></div>
+    <div class="progress-dot active"></div>
+    <div class="progress-dot"></div>
+  </div>
+  <div class="phase-label">Step 4 of 4 — Your Core 5</div>
+  <h2>These 5 are your compass.</h2>
+  <div class="step-indicator">
+    <div class="step done">1. Sort ✓</div>
+    <div class="step done">2. Narrow to 15 ✓</div>
+    <div class="step done">3. Narrow to 10 ✓</div>
+    <div class="step active">4. Top 5</div>
+  </div>
+  <div class="coaching-prompt">
+    "These are the values you carry even when no one is watching. Select exactly 5 — your innermost circle."
+  </div>
+  <div class="counter-bar">
+    <span class="hint" id="top5-hint"></span>
+    <span><span class="count" id="top5-count">0</span> / 5 selected</span>
+  </div>
+  <div class="values-grid" id="top5-grid"></div>
+  <div class="nav-row">
+    <button class="btn btn-secondary" onclick="goTo('1c')">← Back</button>
+    <button class="btn btn-primary" id="btn-5-next" onclick="goTo(2)" disabled>Continue to Wheel of Life →</button>
+  </div>
+</div>
+
+<!-- Screen 2: Wheel of Life -->
+<div class="screen" id="screen-2">
+  <div class="progress-bar">
+    <div class="progress-dot done"></div>
+    <div class="progress-dot done"></div>
+    <div class="progress-dot done"></div>
+    <div class="progress-dot done"></div>
+    <div class="progress-dot active"></div>
+  </div>
+  <div class="phase-label">Wheel of Life</div>
+  <h2>How balanced is your life right now?</h2>
+  <p>Rate your current satisfaction in each area from 1 (struggling) to 10 (thriving). Be honest — this is just for you.</p>
+  <div class="wheel-areas" id="wheel-areas"></div>
+  <div class="nav-row">
+    <button class="btn btn-secondary" onclick="goTo('1d')">← Back</button>
+    <button class="btn btn-primary" onclick="showResults()">See My Results →</button>
+  </div>
+</div>
+
+<!-- Screen 3: Results -->
+<div class="screen" id="screen-3">
+  <div class="phase-label">Your Life Snapshot</div>
+  <h1>Your Personal Report</h1>
+  <canvas id="wheel-canvas" width="480" height="480"></canvas>
+  <div id="results-content"></div>
+  <div style="text-align:center; margin-top:32px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+    <button class="btn btn-secondary" onclick="goTo(2)">← Adjust Scores</button>
+    <button class="btn btn-secondary" onclick="window.print()">🖨 Print / Save PDF</button>
+    <button class="btn btn-primary" onclick="restart()">Start Over</button>
+  </div>
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+
+const VALUES = [
+  { label: "Abundance",      emoji: "🌊", desc: "Believing there is enough for everyone; approaching life with a mindset of plenty rather than scarcity." },
+  { label: "Accountability", emoji: "📋", desc: "Taking full ownership of your actions, decisions, and their consequences — not pointing blame outward." },
+  { label: "Achievement",    emoji: "🏆", desc: "Setting ambitious goals and experiencing the deep satisfaction of accomplishing them through effort." },
+  { label: "Adventure",      emoji: "🏔️", desc: "Actively seeking new experiences, embracing the unknown, and finding joy in exploration and risk." },
+  { label: "Authenticity",   emoji: "🎭", desc: "Living in alignment with who you truly are — being genuine, honest, and unapologetically yourself." },
+  { label: "Balance",        emoji: "☯️", desc: "Maintaining harmony across the different areas of life — work, relationships, health, and inner peace." },
+  { label: "Beauty",         emoji: "🌸", desc: "Appreciating and cultivating aesthetic richness — in art, nature, people, and everyday moments." },
+  { label: "Belonging",      emoji: "🏡", desc: "Feeling truly accepted and welcomed within a group, community, or relationship without needing to change." },
+  { label: "Bravery",        emoji: "🦁", desc: "Acting despite fear — stepping forward into discomfort, uncertainty, or danger when it matters most." },
+  { label: "Caring",         emoji: "💝", desc: "Showing genuine concern and tenderness for others' wellbeing, beyond obligation or expectation." },
+  { label: "Collaboration",  emoji: "🤝", desc: "Believing the best outcomes emerge when people pool their strengths, ideas, and efforts together." },
+  { label: "Commitment",     emoji: "🔗", desc: "Following through on your word — staying the course when things get hard and honoring your promises." },
+  { label: "Compassion",     emoji: "🫂", desc: "Feeling others' pain and being moved to help — not just sympathy, but action rooted in empathy." },
+  { label: "Connection",     emoji: "🌐", desc: "Valuing deep, meaningful bonds with others — feeling truly seen, heard, and understood." },
+  { label: "Contentment",    emoji: "🧘", desc: "Finding peace and satisfaction in what is, rather than always striving for what could be." },
+  { label: "Contribution",   emoji: "🌍", desc: "Making a meaningful difference — leaving people, places, or situations better than you found them." },
+  { label: "Courage",        emoji: "⚔️", desc: "The willingness to do what is right or necessary, even when it's difficult, risky, or unpopular." },
+  { label: "Creativity",     emoji: "🎨", desc: "Bringing new ideas, perspectives, or expressions into the world — thinking differently and making things." },
+  { label: "Curiosity",      emoji: "🔭", desc: "An insatiable desire to learn, explore, and understand — always asking 'why' and 'what if'." },
+  { label: "Dependability",  emoji: "⚓", desc: "Being someone others can count on, consistently and reliably, without needing to be reminded." },
+  { label: "Dignity",        emoji: "👑", desc: "Holding yourself and others in inherent worth and respect, regardless of status or circumstance." },
+  { label: "Discipline",     emoji: "💪", desc: "The ability to stay consistent and focused, especially when motivation fades and habits are tested." },
+  { label: "Empathy",        emoji: "💞", desc: "The capacity to deeply understand another person's experience — stepping fully into their perspective." },
+  { label: "Excellence",     emoji: "⭐", desc: "Pursuing the highest standard in your work and conduct — not perfection, but genuine quality." },
+  { label: "Fairness",       emoji: "⚖️", desc: "Treating people equitably and without bias, standing for equal opportunities and just outcomes." },
+  { label: "Faith",          emoji: "🕊️", desc: "Trust in something greater than yourself — a spiritual belief or deep conviction that guides your life." },
+  { label: "Family",         emoji: "👨‍👩‍👧", desc: "Placing your loved ones at the center of your life — nurturing those bonds as your greatest priority." },
+  { label: "Flexibility",    emoji: "🌀", desc: "Adapting gracefully to change, new information, and unexpected circumstances without losing your footing." },
+  { label: "Forgiveness",    emoji: "🕊️", desc: "Releasing resentment toward yourself or others — choosing peace over prolonged pain." },
+  { label: "Freedom",        emoji: "🦅", desc: "Living on your own terms — freedom of thought, movement, expression, and choice." },
+  { label: "Fun",            emoji: "🎉", desc: "Making room for play, laughter, and lightness — joy doesn't need a serious justification." },
+  { label: "Generosity",     emoji: "🎁", desc: "Giving freely of your time, energy, or resources — with no strings attached and no expectation of return." },
+  { label: "Gratitude",      emoji: "🙏", desc: "Recognizing and appreciating the good in your life — a practice that transforms how you see the world." },
+  { label: "Growth",         emoji: "🌱", desc: "Continuously evolving — expanding your knowledge, skills, and character over a lifetime." },
+  { label: "Harmony",        emoji: "🎵", desc: "Creating and maintaining peace and cooperation in your relationships and environment." },
+  { label: "Health",         emoji: "🏃", desc: "Treating your body and mind as a foundation — investing in physical, mental, and emotional wellbeing." },
+  { label: "Honesty",        emoji: "🪞", desc: "Speaking truth even when it's uncomfortable — being transparent with others and with yourself." },
+  { label: "Hope",           emoji: "🌅", desc: "Believing that better is possible — a quiet conviction that sustains you through difficulty." },
+  { label: "Humility",       emoji: "🤲", desc: "Knowing your limits, acknowledging others' contributions, and holding your ego lightly." },
+  { label: "Humor",          emoji: "😄", desc: "Finding the funny in life — using levity to connect, cope, and keep things in perspective." },
+  { label: "Inclusion",      emoji: "🌈", desc: "Actively welcoming people of all backgrounds, perspectives, and identities into the conversation." },
+  { label: "Independence",   emoji: "🔑", desc: "The ability to think, decide, and act on your own — self-reliant and not needing others' approval." },
+  { label: "Innovation",     emoji: "💡", desc: "Finding better ways — challenging the status quo and bringing fresh solutions to old problems." },
+  { label: "Integrity",      emoji: "🧭", desc: "Doing the right thing when no one is watching — your actions and values are in complete alignment." },
+  { label: "Joy",            emoji: "✨", desc: "A deep, lasting happiness that goes beyond pleasure — a state of aliveness and inner radiance." },
+  { label: "Justice",        emoji: "⚖️", desc: "Standing for what is right, fair, and equitable — even when it costs you something." },
+  { label: "Kindness",       emoji: "🌻", desc: "Small and large acts of warmth toward others — not because you must, but because you care." },
+  { label: "Knowledge",      emoji: "📚", desc: "The pursuit of understanding — reading, studying, and building expertise as a lifelong practice." },
+  { label: "Leadership",     emoji: "🧭", desc: "Guiding, inspiring, and enabling others to achieve more than they could alone." },
+  { label: "Love",           emoji: "❤️", desc: "Profound care, connection, and commitment — choosing another's wellbeing as a priority." },
+  { label: "Loyalty",        emoji: "🛡️", desc: "Standing by those you care about through difficulty, change, and disagreement — unwavering devotion." },
+  { label: "Mindfulness",    emoji: "🧘", desc: "Being fully present — aware of your thoughts, feelings, and surroundings without judgment." },
+  { label: "Nature",         emoji: "🌿", desc: "A deep connection to the natural world — finding meaning, restoration, and belonging in nature." },
+  { label: "Openness",       emoji: "🚪", desc: "Remaining receptive to new ideas, people, and experiences — not calcified by old assumptions." },
+  { label: "Optimism",       emoji: "☀️", desc: "Choosing to see possibilities and potential in any situation, even when evidence is scarce." },
+  { label: "Peace",          emoji: "☮️", desc: "Inner stillness and freedom from conflict — a calm center even amid external chaos." },
+  { label: "Perseverance",   emoji: "🏋️", desc: "Pushing forward despite setbacks, fatigue, or failure — resilience compounded over time." },
+  { label: "Purpose",        emoji: "🎯", desc: "Living with a clear sense of why you exist — your actions connect to something larger than yourself." },
+  { label: "Relationships",  emoji: "👥", desc: "Investing deeply in the people who matter — friendships, partnerships, and community as a life priority." },
+  { label: "Resilience",     emoji: "🌊", desc: "Bouncing back from adversity — not just surviving hard things, but growing through them." },
+  { label: "Respect",        emoji: "🤝", desc: "Honoring the dignity and worth of every person — listening, acknowledging, and not diminishing others." },
+  { label: "Responsibility", emoji: "🧩", desc: "Recognizing your role and taking it seriously — fulfilling obligations to yourself and others." },
+  { label: "Security",       emoji: "🔒", desc: "Having stability, safety, and predictability in your life — freedom from fear and uncertainty." },
+  { label: "Service",        emoji: "🌟", desc: "Giving your time and talents in support of others or a cause greater than your own interests." },
+  { label: "Simplicity",     emoji: "🍃", desc: "Removing the unnecessary — choosing clarity, minimalism, and intentionality over complexity." },
+  { label: "Spirituality",   emoji: "✨", desc: "A connection to something beyond the material world — meaning, mystery, transcendence, or the sacred." },
+  { label: "Trust",          emoji: "🔑", desc: "Building and honoring reliable, safe relationships — being trustworthy and extending trust to others." },
+  { label: "Truth",          emoji: "💎", desc: "A commitment to reality and honesty — not flinching from what is real, however inconvenient." },
+  { label: "Wisdom",         emoji: "🦉", desc: "The integration of knowledge and experience into sound judgment — knowing what truly matters." },
+  { label: "Wonder",         emoji: "🌌", desc: "Approaching life with awe and curiosity — never losing the capacity to be astonished." },
+];
+
+const AREAS = [
+  {
+    name: "Career & Purpose", color: "#f472b6",
+    desc: "Your work, professional identity, and sense of meaning in what you do daily. This covers job satisfaction, career direction, and whether your work feels purposeful.",
+    scoreLevels: [
+      { range: "1–3", label: "Struggling", text: "Work feels draining, meaningless, or deeply misaligned. You may feel trapped, unrecognised, or going through the motions without a sense of direction." },
+      { range: "4–6", label: "Getting by", text: "You have some satisfaction but notable friction. The role may pay the bills but doesn't fully engage or inspire you. There's untapped potential waiting to be activated." },
+      { range: "7–9", label: "Thriving", text: "Your work energises you and feels meaningful. You have a clear sense of direction and feel valued. Minor refinements could bring this to a 10." },
+      { range: "10", label: "Living your calling", text: "Work is an expression of who you are. You feel fully purposeful, energised, and making a real contribution." }
+    ],
+    relatedValues: ["Achievement","Purpose","Contribution","Excellence","Leadership","Growth","Creativity","Integrity"],
+    ripple: "Career dissatisfaction commonly bleeds into finances (worry), relationships (irritability), and health (chronic stress). It is the most common root cause of whole-life imbalance."
+  },
+  {
+    name: "Finances & Abundance", color: "#fbbf24",
+    desc: "Your relationship with money — income, savings, debt, financial security, and the mindset you hold about abundance or scarcity.",
+    scoreLevels: [
+      { range: "1–3", label: "Struggling", text: "Financial stress is a constant presence. Debt, instability, or scarcity thinking may be affecting sleep, confidence, and your ability to make free choices." },
+      { range: "4–6", label: "Getting by", text: "Basic needs are covered but you lack a cushion or clear financial plan. Money is a source of background anxiety rather than quiet confidence." },
+      { range: "7–9", label: "Thriving", text: "You feel financially stable and relatively secure. You have savings habits, manageable debt, and a growing sense of abundance." },
+      { range: "10", label: "Financial freedom", text: "Money is not a source of stress. You have clarity, security, and the freedom to make life choices without financial fear constraining you." }
+    ],
+    relatedValues: ["Security","Abundance","Freedom","Responsibility","Discipline","Generosity","Independence"],
+    ripple: "Financial stress is one of the most potent suppressors of joy, creativity, and relationship quality. When money is scarce or chaotic, cognitive bandwidth narrows and everything else suffers."
+  },
+  {
+    name: "Health & Vitality", color: "#34d399",
+    desc: "Your physical and mental wellbeing — energy levels, sleep quality, exercise habits, diet, emotional regulation, and overall sense of vitality.",
+    scoreLevels: [
+      { range: "1–3", label: "Struggling", text: "You may be experiencing persistent fatigue, illness, poor sleep, or emotional burnout. Your body and mind are signalling that something needs urgent attention." },
+      { range: "4–6", label: "Getting by", text: "Functional but not flourishing. You get through the day but don't feel vibrant. Energy is inconsistent, habits are patchy, and stress has a visible impact." },
+      { range: "7–9", label: "Thriving", text: "You feel energetic, rested, and physically capable most of the time. You have consistent habits that support your body and mind." },
+      { range: "10", label: "Peak vitality", text: "You feel fully alive — strong, clear-headed, emotionally balanced, and deeply attuned to your body's needs." }
+    ],
+    relatedValues: ["Health","Discipline","Resilience","Balance","Mindfulness","Vitality","Wellbeing","Self-care"],
+    ripple: "Health is the foundation on which everything else is built. Declining health quietly erodes performance at work, patience in relationships, and enthusiasm for life. It is both cause and consequence of imbalance."
+  },
+  {
+    name: "Relationships & Love", color: "#60a5fa",
+    desc: "The quality and depth of your romantic partnership or closest intimate connection — emotional safety, communication, intimacy, and mutual growth.",
+    scoreLevels: [
+      { range: "1–3", label: "Struggling", text: "This relationship may be a source of pain, conflict, loneliness, or emotional disconnection. You may feel unseen, unheard, or trapped." },
+      { range: "4–6", label: "Getting by", text: "The relationship has warmth but also recurring friction. Communication could be deeper, emotional needs are partially unmet, and growth together has stalled." },
+      { range: "7–9", label: "Thriving", text: "You feel loved, seen, and supported. The relationship brings more energy than it drains. There is genuine intimacy and a shared vision." },
+      { range: "10", label: "Deep flourishing", text: "This relationship is a true sanctuary — characterised by trust, deep communication, mutual growth, and consistent joy." }
+    ],
+    relatedValues: ["Love","Connection","Trust","Empathy","Commitment","Intimacy","Respect","Vulnerability"],
+    ripple: "Relationship quality profoundly shapes mental health, physical health, and performance. Loneliness and chronic conflict are among the strongest predictors of life dissatisfaction and early mortality."
+  },
+  {
+    name: "Family & Home", color: "#fb7185",
+    desc: "Your bonds with family members and the quality of your home environment — the physical and emotional space you return to each day.",
+    scoreLevels: [
+      { range: "1–3", label: "Struggling", text: "Family relationships may be strained, absent, or painful. Home may feel like a place of tension or obligation rather than refuge and belonging." },
+      { range: "4–6", label: "Getting by", text: "Family connections exist but aren't as nourishing as you'd like. Home is functional but doesn't fully feel like your sanctuary." },
+      { range: "7–9", label: "Thriving", text: "Family relationships feel warm and supportive. Your home environment nurtures your wellbeing and gives you a stable base to operate from." },
+      { range: "10", label: "Deep belonging", text: "Family is a profound source of love and belonging. Your home is a true sanctuary that restores and grounds you." }
+    ],
+    relatedValues: ["Family","Belonging","Love","Security","Loyalty","Commitment","Home","Harmony"],
+    ripple: "Unresolved family tension or a chaotic home environment creates persistent background stress that drains energy from every other area. A stable, loving home amplifies everything else."
+  },
+  {
+    name: "Personal Growth", color: "#a78bfa",
+    desc: "Your investment in learning, self-development, and becoming who you want to be — intellectually, emotionally, and as a human being.",
+    scoreLevels: [
+      { range: "1–3", label: "Stagnant", text: "You may feel intellectually flat, emotionally stuck, or like life is happening to you rather than being shaped by you. Growth has paused." },
+      { range: "4–6", label: "Occasional progress", text: "You grow in fits and starts. Curiosity is present but inconsistently acted on. There's a gap between who you are and who you sense you could be." },
+      { range: "7–9", label: "Actively growing", text: "You are investing in yourself — reading, learning, reflecting, and expanding. You feel a sense of forward momentum in who you're becoming." },
+      { range: "10", label: "Fully alive to growth", text: "Growth is a daily practice. You are deeply self-aware, actively evolving, and excited by the person you are becoming." }
+    ],
+    relatedValues: ["Growth","Curiosity","Knowledge","Wisdom","Courage","Authenticity","Resilience","Excellence"],
+    ripple: "When personal growth stagnates, a quiet restlessness tends to spread into career, relationships, and sense of purpose. It is closely tied to self-worth and the capacity for joy."
+  },
+  {
+    name: "Fun & Recreation", color: "#f97316",
+    desc: "Your ability to play, rest, enjoy life, and engage in activities purely for the joy of it — without productivity as the justification.",
+    scoreLevels: [
+      { range: "1–3", label: "Depleted", text: "Life may feel relentlessly serious or burdensome. Joy, play, and rest have been crowded out. This is a warning sign of encroaching burnout." },
+      { range: "4–6", label: "Infrequent", text: "Moments of fun exist but feel rare or guilty. You may struggle to give yourself permission to rest or play without an agenda." },
+      { range: "7–9", label: "Regularly nourished", text: "You make time for activities that restore and delight you. Play is a regular feature of your week." },
+      { range: "10", label: "Fully playful", text: "Joy is woven through your daily life. You play freely, rest deeply, and bring lightness even to ordinary moments." }
+    ],
+    relatedValues: ["Fun","Joy","Adventure","Freedom","Creativity","Humor","Wonder","Spontaneity"],
+    ripple: "Chronic absence of play and rest is one of the first signs of burnout approaching. Fun is not a luxury — it is the fuel that sustains energy, creativity, and emotional resilience in every other domain."
+  },
+  {
+    name: "Spirituality & Peace", color: "#22d3ee",
+    desc: "Your connection to something larger than yourself — a spiritual practice, sense of meaning, inner peace, or alignment with your deepest values.",
+    scoreLevels: [
+      { range: "1–3", label: "Disconnected", text: "You may feel spiritually empty, anxious, or like life lacks deeper meaning. Inner noise may be drowning out the quieter part of yourself." },
+      { range: "4–6", label: "Seeking", text: "You sense there's more depth available — moments of peace or meaning arise but are not consistent. A practice or path hasn't yet taken root." },
+      { range: "7–9", label: "Grounded", text: "You have a consistent sense of meaning and inner calm. A practice of some kind — whether spiritual, meditative, or philosophical — anchors you." },
+      { range: "10", label: "Deeply at peace", text: "You feel profoundly connected — to yourself, to others, and to something greater. Inner peace is your default state, not a rare achievement." }
+    ],
+    relatedValues: ["Spirituality","Peace","Mindfulness","Purpose","Gratitude","Faith","Meaning","Wisdom"],
+    ripple: "A lack of inner peace tends to manifest as chronic anxiety, reactivity in relationships, and inability to be present. This area is the quiet anchor of the entire wheel — when it is strong, all others become more manageable."
+  },
+];
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let keptIndices = new Set();   // from step 1A
+let narrowed15  = new Set();   // step 1B
+let narrowed10  = new Set();   // step 1C
+let top5        = new Set();   // step 1D
+let scores      = AREAS.map(() => 5);
+
+// ─── NAVIGATION ──────────────────────────────────────────────────────────────
+function goTo(n) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const id = typeof n === 'string' ? 'screen-' + n : 'screen-' + n;
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function restart() { location.reload(); }
+
+// ─── BUILD SORT GRID (1A) ─────────────────────────────────────────────────────
+function buildSortGrid() {
+  const grid = document.getElementById('sort-grid');
+  VALUES.forEach((v, i) => {
+    const card = createCard(v, i, 'sort');
+    grid.appendChild(card);
+  });
+}
+
+function createCard(v, i, mode) {
+  const card = document.createElement('div');
+  card.className = 'value-card';
+  card.id = 'card-' + mode + '-' + i;
+  card.innerHTML = `
+    <span class="emoji">${v.emoji}</span>
+    <span class="vname">${v.label}</span>
+    <div class="tooltip">${v.desc}</div>
+  `;
+
+  if (mode === 'sort') {
+    card.classList.toggle('kept', keptIndices.has(i));
+    card.onclick = () => {
+      if (keptIndices.has(i)) { keptIndices.delete(i); card.classList.remove('kept'); }
+      else { keptIndices.add(i); card.classList.add('kept'); }
+      updateSortCount();
+    };
+  } else if (mode === 'n15') {
+    card.classList.toggle('top', narrowed15.has(i));
+    card.onclick = () => toggleNarrow(i, narrowed15, 15, 'n15', 'narrow15-count', 'narrow15-hint', 'btn-15-next');
+  } else if (mode === 'n10') {
+    card.classList.toggle('top', narrowed10.has(i));
+    card.onclick = () => toggleNarrow(i, narrowed10, 10, 'n10', 'narrow10-count', 'narrow10-hint', 'btn-10-next');
+  } else if (mode === 'top5') {
+    card.classList.toggle('top', top5.has(i));
+    card.onclick = () => toggleNarrow(i, top5, 5, 'top5', 'top5-count', 'top5-hint', 'btn-5-next');
+  }
+
+  return card;
+}
+
+function updateSortCount() {
+  const c = keptIndices.size;
+  document.getElementById('sort-count').textContent = c;
+  document.getElementById('btn-sort-next').disabled = c < 15;
+}
+
+function toggleNarrow(i, set, max, mode, countId, hintId, btnId) {
+  const cardEl = document.getElementById('card-' + mode + '-' + i);
+  if (set.has(i)) {
+    set.delete(i);
+    cardEl.classList.remove('top');
+  } else {
+    if (set.size >= max) return;
+    set.add(i);
+    cardEl.classList.add('top');
+  }
+  const remaining = max - set.size;
+  document.getElementById(countId).textContent = set.size;
+  document.getElementById(hintId).textContent =
+    remaining > 0 ? `Deselect ${remaining} more` : 'Perfect — ready to continue!';
+  document.getElementById(btnId).disabled = set.size !== max;
+}
+
+// ─── TRANSITION FUNCTIONS ─────────────────────────────────────────────────────
+function goToNarrow15() {
+  // Pre-populate narrowed15 from keptIndices (if returning)
+  const keepArr = [...keptIndices];
+  // If kept ≤ 15, auto-select all
+  if (keepArr.length <= 15) {
+    narrowed15 = new Set(keepArr);
+  } else {
+    // Keep only those already in narrowed15 that are still in keptIndices
+    narrowed15 = new Set([...narrowed15].filter(i => keptIndices.has(i)));
+  }
+
+  const grid = document.getElementById('narrow15-grid');
+  grid.innerHTML = '';
+  keepArr.forEach(i => grid.appendChild(createCard(VALUES[i], i, 'n15')));
+
+  // Update counts
+  const c = narrowed15.size;
+  document.getElementById('narrow15-count').textContent = c;
+  const rem = 15 - c;
+  document.getElementById('narrow15-hint').textContent = rem > 0 ? `Deselect ${rem} more` : 'Perfect!';
+  document.getElementById('btn-15-next').disabled = c !== 15;
+
+  goTo('1b');
+}
+
+function goToNarrow10() {
+  const arr15 = [...narrowed15];
+  if (arr15.length <= 10) {
+    narrowed10 = new Set(arr15);
+  } else {
+    narrowed10 = new Set([...narrowed10].filter(i => narrowed15.has(i)));
+  }
+
+  const grid = document.getElementById('narrow10-grid');
+  grid.innerHTML = '';
+  arr15.forEach(i => grid.appendChild(createCard(VALUES[i], i, 'n10')));
+
+  const c = narrowed10.size;
+  document.getElementById('narrow10-count').textContent = c;
+  const rem = 10 - c;
+  document.getElementById('narrow10-hint').textContent = rem > 0 ? `Deselect ${rem} more` : 'Perfect!';
+  document.getElementById('btn-10-next').disabled = c !== 10;
+
+  goTo('1c');
+}
+
+function goToTop5() {
+  const arr10 = [...narrowed10];
+  if (arr10.length <= 5) {
+    top5 = new Set(arr10);
+  } else {
+    top5 = new Set([...top5].filter(i => narrowed10.has(i)));
+  }
+
+  const grid = document.getElementById('top5-grid');
+  grid.innerHTML = '';
+  arr10.forEach(i => grid.appendChild(createCard(VALUES[i], i, 'top5')));
+
+  const c = top5.size;
+  document.getElementById('top5-count').textContent = c;
+  const rem = 5 - c;
+  document.getElementById('top5-hint').textContent = rem > 0 ? `Deselect ${rem} more` : 'These are your core 5!';
+  document.getElementById('btn-5-next').disabled = c !== 5;
+
+  goTo('1d');
+}
+
+// ─── BUILD WHEEL AREAS ────────────────────────────────────────────────────────
+function buildWheelAreas() {
+  const div = document.getElementById('wheel-areas');
+  AREAS.forEach((a, i) => {
+    const row = document.createElement('div');
+    row.className = 'area-row';
+    const initialLevel = getScoreLevel(a, scores[i]);
+    row.innerHTML = `
+      <div class="area-header">
+        <span class="area-name" style="color:${a.color}">${a.name}
+          <span class="area-info-icon" title="${a.desc}">ⓘ</span>
+        </span>
+        <span class="area-score" id="score-${i}">${scores[i]}</span>
+      </div>
+      <div class="area-desc">${a.desc}</div>
+      <input type="range" min="1" max="10" value="${scores[i]}" oninput="updateScore(${i}, this.value)">
+      <div class="score-level-row">
+        <span class="score-band" id="scoreband-${i}" style="color:${scoreBandColor(scores[i])}">${initialLevel.label}</span>
+        <span class="score-level-text" id="scorelevel-${i}">${initialLevel.text}</span>
+      </div>
+      <div class="area-related-values">
+        <span class="rvlabel">Relevant values:</span>
+        ${a.relatedValues.map(rv => `<span class="rv-tag">${rv}</span>`).join('')}
+      </div>
+    `;
+    div.appendChild(row);
+  });
+}
+
+function getScoreLevel(area, score) {
+  if (score <= 3) return area.scoreLevels[0];
+  if (score <= 6) return area.scoreLevels[1];
+  if (score <= 9) return area.scoreLevels[2];
+  return area.scoreLevels[3];
+}
+
+function scoreBandColor(score) {
+  if (score <= 3) return '#f87171';
+  if (score <= 6) return '#fbbf24';
+  if (score <= 9) return '#34d399';
+  return '#22d3ee';
+}
+
+function updateScore(i, val) {
+  scores[i] = parseInt(val);
+  document.getElementById('score-' + i).textContent = val;
+  const level = getScoreLevel(AREAS[i], scores[i]);
+  document.getElementById('scoreband-' + i).textContent = level.label;
+  document.getElementById('scoreband-' + i).style.color = scoreBandColor(scores[i]);
+  document.getElementById('scorelevel-' + i).textContent = level.text;
+}
+
+// ─── RESULTS ─────────────────────────────────────────────────────────────────
+function showResults() {
+  goTo(3);
+  drawWheel();
+  buildResults();
+}
+
+function drawWheel() {
+  const canvas = document.getElementById('wheel-canvas');
+  const ctx = canvas.getContext('2d');
+  const size = canvas.width;
+  const cx = size / 2, cy = size / 2;
+  const R = size / 2 - 48;
+  const n = AREAS.length;
+  ctx.clearRect(0, 0, size, size);
+
+  // Grid rings
+  for (let r = 1; r <= 10; r++) {
+    ctx.beginPath();
+    for (let j = 0; j <= n; j++) {
+      const angle = (j / n) * Math.PI * 2 - Math.PI / 2;
+      const rad = (r / 10) * R;
+      j === 0
+        ? ctx.moveTo(cx + Math.cos(angle) * rad, cy + Math.sin(angle) * rad)
+        : ctx.lineTo(cx + Math.cos(angle) * rad, cy + Math.sin(angle) * rad);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = r % 2 === 0 ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.03)';
+    ctx.lineWidth = 1; ctx.stroke();
+  }
+
+  // Spokes
+  for (let j = 0; j < n; j++) {
+    const angle = (j / n) * Math.PI * 2 - Math.PI / 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(angle) * R, cy + Math.sin(angle) * R);
+    ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 1; ctx.stroke();
+  }
+
+  // Filled polygon
+  ctx.beginPath();
+  for (let j = 0; j < n; j++) {
+    const angle = (j / n) * Math.PI * 2 - Math.PI / 2;
+    const rad = (scores[j] / 10) * R;
+    j === 0
+      ? ctx.moveTo(cx + Math.cos(angle) * rad, cy + Math.sin(angle) * rad)
+      : ctx.lineTo(cx + Math.cos(angle) * rad, cy + Math.sin(angle) * rad);
+  }
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(167,139,250,0.2)'; ctx.fill();
+  ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 2.5; ctx.stroke();
+
+  // Dots + labels
+  for (let j = 0; j < n; j++) {
+    const angle = (j / n) * Math.PI * 2 - Math.PI / 2;
+    const rad = (scores[j] / 10) * R;
+    ctx.beginPath();
+    ctx.arc(cx + Math.cos(angle) * rad, cy + Math.sin(angle) * rad, 5, 0, Math.PI * 2);
+    ctx.fillStyle = AREAS[j].color; ctx.fill();
+
+    // Label
+    const lx = cx + Math.cos(angle) * (R + 22);
+    const ly = cy + Math.sin(angle) * (R + 22);
+    ctx.font = '11px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = AREAS[j].color;
+    const word = AREAS[j].name.split(' ')[0];
+    ctx.fillText(word, lx, ly);
+  }
+}
+
+function buildResults() {
+  const avg = (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1);
+  const scoredAreas = AREAS.map((a, i) => ({ ...a, score: scores[i] }));
+  const sorted = [...scoredAreas].sort((a, b) => b.score - a.score);
+  const thriving = sorted.filter(a => a.score >= 7);
+  const moderate = sorted.filter(a => a.score >= 4 && a.score <= 6);
+  const struggling = sorted.filter(a => a.score <= 3);
+  const lowest = sorted[sorted.length - 1];
+  const highest = sorted[0];
+  const spread = highest.score - lowest.score;
+  const myValues = [...top5].map(i => VALUES[i]);
+
+  document.getElementById('results-content').innerHTML = `
+
+    <!-- ═══ SUMMARY STATS ═══ -->
+    <div class="results-grid" style="margin-top:24px;">
+      <div class="result-card">
+        <h3>Overall Balance Score</h3>
+        <p style="font-size:2.2rem; font-weight:700; color:#a78bfa; margin:0">${avg}<span style="font-size:1rem; color:#6b7280; font-weight:400">/10</span></p>
+        <p style="margin:6px 0 0; font-size:0.82rem; color:${avg>=7?'#34d399':avg>=5?'#fbbf24':'#f87171'}">${avg>=7?'Well balanced overall':avg>=5?'Moderate balance — growth available':'Significant imbalance — attention needed'}</p>
+      </div>
+      <div class="result-card">
+        <h3>Wheel Shape</h3>
+        <p style="margin:0; font-size:0.88rem; color:#d1d5db">${wheelShapeDesc(spread, avg)}</p>
+      </div>
+      <div class="result-card">
+        <h3>Strongest Area</h3>
+        <p style="color:${highest.color}; margin:0; font-weight:600">${highest.name}</p>
+        <p style="margin:4px 0 0; font-size:1.4rem; font-weight:700; color:${highest.color}">${highest.score}/10</p>
+      </div>
+      <div class="result-card">
+        <h3>Needs Most Attention</h3>
+        <p style="color:${lowest.color}; margin:0; font-weight:600">${lowest.name}</p>
+        <p style="margin:4px 0 0; font-size:1.4rem; font-weight:700; color:${lowest.color}">${lowest.score}/10</p>
+      </div>
+    </div>
+
+    <!-- ═══ SECTION 1: VALUES PORTRAIT ═══ -->
+    <div class="section-divider">
+      <div class="section-label">Section 1</div>
+      <h2 class="section-title">Your Values Portrait</h2>
+      <p class="section-subtitle">A psychological reading of who you are through the lens of your core values.</p>
+    </div>
+
+    <div class="values-portrait-grid">
+      ${myValues.map(v => valuePortraitCard(v, myValues, scoredAreas)).join('')}
+    </div>
+
+    ${valueSynergiesBlock(myValues)}
+    ${valuesAlignmentBlock(myValues, scoredAreas)}
+    ${valuesAffirmationsBlock(myValues)}
+
+    <!-- ═══ SECTION 2: WHEEL OF LIFE ANALYSIS ═══ -->
+    <div class="section-divider" style="margin-top:40px;">
+      <div class="section-label">Section 2</div>
+      <h2 class="section-title">Your Wheel of Life Analysis</h2>
+      <p class="section-subtitle">A professional coaching breakdown of your life balance — what's working, what needs attention, and why it matters.</p>
+    </div>
+
+    ${wheelOverallBlock(avg, spread, thriving, moderate, struggling)}
+    ${wheelAreaBreakdownBlock(sorted, myValues)}
+    ${rippleEffectBlock(lowest, scoredAreas)}
+    ${actionPlanBlock(lowest, moderate, myValues)}
+  `;
+}
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+
+function wheelShapeDesc(spread, avg) {
+  if (spread <= 2) return 'Smooth and compact — your life areas are closely balanced, though raising the overall level is the key opportunity.';
+  if (spread <= 4) return 'Mildly uneven — some areas shine while others lag. A manageable imbalance with clear leverage points.';
+  if (spread <= 6) return 'Noticeably jagged — significant variation between your highest and lowest areas. The "bumpy ride" is real and worth addressing.';
+  return 'Highly irregular — stark contrast between your peaks and troughs. This level of imbalance tends to create chronic stress and depletion.';
+}
+
+// ── VALUES SECTION ─────────────────────────────────────────────────────────
+
+const VALUE_PSYCHOLOGY = {
+  "Authenticity":   { gift: "You bring a rare realness to relationships and work that others deeply trust.", shadow: "You may struggle when social roles require you to adapt or wear a 'mask' — even appropriately.", archetype: "The Truth-Teller" },
+  "Achievement":    { gift: "You are driven, goal-oriented, and derive genuine satisfaction from excellence.", shadow: "Be mindful of tying your worth to outcomes. Failure can feel disproportionately personal.", archetype: "The Achiever" },
+  "Courage":        { gift: "You act in alignment with your beliefs even under pressure — a rare and inspiring quality.", shadow: "Courage without reflection can become recklessness. Pause before leaping.", archetype: "The Warrior" },
+  "Growth":         { gift: "You are always becoming — restless curiosity and a commitment to evolving are your superpowers.", shadow: "The pursuit of growth can mask discomfort with the present. Not everything needs to be a lesson.", archetype: "The Seeker" },
+  "Love":           { gift: "Your capacity for deep, generous love is a source of profound connection and meaning.", shadow: "You may neglect your own needs in service of others'. Love of self is not selfish — it is necessary.", archetype: "The Lover" },
+  "Integrity":      { gift: "People trust you completely. Your consistency between words and actions is your most powerful asset.", shadow: "You may hold others to the same uncompromising standard — which can create friction or disappointment.", archetype: "The Sage" },
+  "Freedom":        { gift: "Your independence is creative, expansive, and fiercely alive.", shadow: "Commitment and constraint can feel suffocating. Explore the freedom that can exist within structure.", archetype: "The Explorer" },
+  "Compassion":     { gift: "You see people — truly see them. Your empathy is a gift that heals.", shadow: "Absorbing others' pain without boundaries leads to compassion fatigue. You must fill your own cup too.", archetype: "The Healer" },
+  "Purpose":        { gift: "You live with intention. Everything you do connects to something larger than yourself.", shadow: "When purpose is unclear or blocked, existential restlessness can be consuming.", archetype: "The Visionary" },
+  "Wisdom":         { gift: "Your depth of reflection and sound judgement inspire trust and calm in those around you.", shadow: "Analysis can become a refuge from action. Wisdom without execution stays theoretical.", archetype: "The Elder" },
+  "Resilience":     { gift: "You have a remarkable capacity to absorb difficulty and emerge stronger.", shadow: "Relentless resilience can normalise suffering. Sometimes the brave move is to ask for help.", archetype: "The Survivor" },
+  "Creativity":     { gift: "You see the world differently. Your ability to make new connections and expressions is a genuine gift.", shadow: "Creative people often struggle with structure and follow-through. Completion is also a creative act.", archetype: "The Creator" },
+  "Connection":     { gift: "You build bridges between people and create belonging wherever you go.", shadow: "Fear of disconnection may keep you in relationships or situations past their natural expiry.", archetype: "The Connector" },
+  "Kindness":       { gift: "Your warmth creates safety and trust in every room you enter.", shadow: "Habitual kindness can obscure honest communication. Directness is also an act of care.", archetype: "The Nurturer" },
+  "Curiosity":      { gift: "Your delight in learning and questioning keeps your mind sharp and your world large.", shadow: "Infinite curiosity without focus can scatter energy. Depth complements breadth.", archetype: "The Inquirer" },
+  "Justice":        { gift: "You are a force for what is right — your moral clarity is needed in the world.", shadow: "Righteous anger, when unchecked, can isolate. Choose your battles with strategy, not just feeling.", archetype: "The Advocate" },
+  "Family":         { gift: "Your devotion to those you love creates a bedrock of belonging and security.", shadow: "Over-identification with family roles can cause you to lose yourself. You are also an individual.", archetype: "The Caretaker" },
+  "Gratitude":      { gift: "Your appreciation for what is good amplifies joy and strengthens relationships.", shadow: "Gratitude should not suppress acknowledgment of real pain or need. Both can coexist.", archetype: "The Appreciator" },
+  "Mindfulness":    { gift: "Your presence is a gift — you are truly here, and others feel it.", shadow: "Hyper-awareness of internal states can tip into over-analysis. Trust your embodied responses.", archetype: "The Witness" },
+  "Discipline":     { gift: "Your ability to stay consistent when others quit is a profound competitive advantage.", shadow: "Rigidity masquerading as discipline can cut off spontaneity, rest, and joy.", archetype: "The Craftsperson" },
+};
+
+function getValuePsych(label) {
+  return VALUE_PSYCHOLOGY[label] || {
+    gift: `Your value of ${label} brings a distinctive strength and orientation that shapes how you show up in the world.`,
+    shadow: `Every strength has a corresponding shadow. Reflect on when ${label} might be expressed in ways that limit rather than liberate you.`,
+    archetype: "The Authentic One"
+  };
+}
+
+function valuePortraitCard(v, allValues, scoredAreas) {
+  const psych = getValuePsych(v.label);
+  // Check if any wheel area is related to this value
+  const relatedArea = scoredAreas.find(a => a.relatedValues && a.relatedValues.includes(v.label));
+  const alignmentNote = relatedArea
+    ? relatedArea.score >= 7
+      ? `<div class="vp-align aligned">✓ Strongly expressed in your ${relatedArea.name} score (${relatedArea.score}/10)</div>`
+      : relatedArea.score <= 4
+      ? `<div class="vp-align misaligned">⚠ Gap detected: You hold ${v.label} as a core value, yet ${relatedArea.name} scores only ${relatedArea.score}/10. This tension is worth exploring.</div>`
+      : ''
+    : '';
+
+  return `
+    <div class="vp-card">
+      <div class="vp-header">
+        <span class="vp-emoji">${v.emoji}</span>
+        <div>
+          <div class="vp-name">${v.label}</div>
+          <div class="vp-archetype">${psych.archetype}</div>
+        </div>
+      </div>
+      <div class="vp-section"><span class="vp-label">Your Gift</span><p class="vp-text">${psych.gift}</p></div>
+      <div class="vp-section"><span class="vp-label">Watch For</span><p class="vp-text">${psych.shadow}</p></div>
+      ${alignmentNote}
+    </div>
+  `;
+}
+
+const VALUE_SYNERGIES = [
+  { pair: ["Courage","Authenticity"],   text: "A powerful combination: you speak your truth even when it's uncomfortable. People are drawn to this rare honesty." },
+  { pair: ["Growth","Curiosity"],       text: "An engine of continuous becoming — you will never stop evolving, and that restlessness is a profound gift." },
+  { pair: ["Love","Compassion"],        text: "Deep, expansive care that radiates outward. You create safety and belonging wherever you go." },
+  { pair: ["Integrity","Responsibility"],text: "A bedrock of trustworthiness. Others rely on you completely — which is both your gift and your burden." },
+  { pair: ["Freedom","Creativity"],     text: "Unstructured exploration is your natural habitat. Protect it fiercely — it is where your best work lives." },
+  { pair: ["Purpose","Contribution"],   text: "You need your work to matter. A role or life without meaning will slowly drain you regardless of external rewards." },
+  { pair: ["Wisdom","Mindfulness"],     text: "Your reflective depth gives you access to insight most people never reach. Trust the quiet knowing inside you." },
+  { pair: ["Family","Loyalty"],         text: "You are someone people can count on absolutely. This devotion is your love language and your identity." },
+  { pair: ["Resilience","Discipline"],  text: "You have the rare combination of endurance and consistency. What you commit to, you complete." },
+  { pair: ["Gratitude","Joy"],          text: "You are oriented toward the good in life — a quality that multiplies wellbeing for you and for everyone around you." },
+  { pair: ["Authenticity","Freedom"],   text: "Being yourself, on your terms — this is non-negotiable for you. Anything that asks you to shrink will feel suffocating." },
+  { pair: ["Courage","Justice"],        text: "You will stand for what is right even at personal cost. This is a rare and necessary quality." },
+  { pair: ["Love","Family"],            text: "Intimate relationships and family bonds are your deepest source of meaning. Protect and invest in them intentionally." },
+  { pair: ["Achievement","Excellence"], text: "You hold yourself to a high standard and derive genuine satisfaction from doing things well. A powerful driver — but rest is also productive." },
+];
+
+function valueSynergiesBlock(values) {
+  const labels = values.map(v => v.label);
+  const found = VALUE_SYNERGIES.filter(s => s.pair.every(p => labels.includes(p)));
+  if (!found.length) return '';
+  return `
+    <div class="analysis-block" style="border-color:rgba(167,139,250,0.3);">
+      <div class="ab-title" style="color:#a78bfa;">🔗 Values Synergies</div>
+      <p class="ab-intro">These value combinations in your core set create distinctive strengths worth understanding:</p>
+      ${found.map(s => `
+        <div class="synergy-row">
+          <span class="synergy-pair">${s.pair[0]} + ${s.pair[1]}</span>
+          <span class="synergy-text">${s.text}</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function valuesAlignmentBlock(values, scoredAreas) {
+  const gaps = [];
+  const alignments = [];
+  values.forEach(v => {
+    scoredAreas.forEach(a => {
+      if (a.relatedValues && a.relatedValues.includes(v.label)) {
+        if (a.score <= 4) gaps.push({ value: v, area: a });
+        else if (a.score >= 7) alignments.push({ value: v, area: a });
+      }
+    });
+  });
+
+  let html = `<div class="analysis-block" style="border-color:rgba(96,165,250,0.3);">
+    <div class="ab-title" style="color:#60a5fa;">⚡ Values–Life Alignment Check</div>
+    <p class="ab-intro">Where your stated values and your lived reality are in sync — and where they diverge:</p>`;
+
+  if (alignments.length) {
+    html += `<div class="ab-sub" style="color:#34d399;">Aligned — living your values</div>`;
+    alignments.forEach(({value, area}) => {
+      html += `<div class="alignment-row aligned-row"><span class="ar-icon">✓</span><span><strong>${value.label}</strong> is reflected in your strong <strong>${area.name}</strong> score (${area.score}/10). This is a genuine strength — a place where who you are and how you live are in harmony.</span></div>`;
+    });
+  }
+  if (gaps.length) {
+    html += `<div class="ab-sub" style="color:#f87171; margin-top:14px;">Gaps — values not yet lived</div>`;
+    gaps.forEach(({value, area}) => {
+      html += `<div class="alignment-row gap-row"><span class="ar-icon">⚠</span><span><strong>${value.label}</strong> is a core value, yet your <strong>${area.name}</strong> score of ${area.score}/10 suggests it isn't receiving the attention it deserves. This gap — between what you say matters and how you actually invest — is one of the most common sources of inner friction, quiet dissatisfaction, and a lingering sense that something is 'off'.</span></div>`;
+    });
+  }
+  if (!alignments.length && !gaps.length) {
+    html += `<p style="color:#9ca3af;">Your values and life scores don't have direct overlaps to highlight — reflect independently on how each value shows up in your daily choices.</p>`;
+  }
+  html += `</div>`;
+  return html;
+}
+
+const AFFIRMATION_MAP = {
+  "Authenticity": "I show up as my full, unedited self. My authenticity is not a risk — it is my greatest strength.",
+  "Courage":      "I act from my values even when fear is present. Courage is not the absence of fear — it is choosing to move anyway.",
+  "Integrity":    "My actions and my values are one. I do what I say, and I say what I mean — always.",
+  "Love":         "I give and receive love freely and fully. Love is not a resource that runs out — it expands with every act of genuine care.",
+  "Growth":       "Every experience is an invitation to become more. I am always, always growing.",
+  "Freedom":      "I design my life on my own terms. My freedom is not given to me — it is claimed, daily.",
+  "Compassion":   "I meet others' pain with presence and warmth. My compassion is a strength, never a weakness.",
+  "Purpose":      "I know why I am here. Even on hard days, my actions connect to something larger than myself.",
+  "Wisdom":       "I trust my accumulated understanding. I do not need all the answers — I trust my ability to find them.",
+  "Resilience":   "I have moved through every difficult day so far. I am more capable than my fears suggest.",
+  "Creativity":   "I see possibility where others see constraint. My creativity is a gift I offer freely to the world.",
+  "Discipline":   "My consistency is my power. I do not rely on motivation — I rely on my commitment.",
+  "Kindness":     "My warmth is not naivety — it is a deliberate choice to make the world a little safer.",
+  "Gratitude":    "I find the good in what is, without pretending pain doesn't exist. Both things can be true.",
+  "Mindfulness":  "I am here, now, fully. My presence is the most powerful gift I can offer.",
+  "Justice":      "I will stand for what is right, even when it costs me something. That is who I am.",
+  "Family":       "The love I pour into my family returns to me a hundredfold. It is never wasted.",
+  "Curiosity":    "My questions are my compass. I will never stop wondering, learning, and discovering.",
+};
+
+function valuesAffirmationsBlock(values) {
+  const affirmations = values
+    .map(v => AFFIRMATION_MAP[v.label] || `I live my value of ${v.label} with full intention — it defines how I show up every single day.`)
+    .slice(0, 5);
+  return `
+    <div class="analysis-block" style="border-color:rgba(52,211,153,0.3);">
+      <div class="ab-title" style="color:#34d399;">✨ Your Personal Affirmations</div>
+      <p class="ab-intro">Drawn from your five core values — read these slowly, and notice which ones land most deeply:</p>
+      ${affirmations.map((a, i) => `
+        <div class="affirmation-row">
+          <span class="affirmation-num">${['I','II','III','IV','V'][i]}</span>
+          <p class="affirmation-text">"${a}"</p>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ── WHEEL SECTION ──────────────────────────────────────────────────────────
+
+function wheelOverallBlock(avg, spread, thriving, moderate, struggling) {
+  const overallMsg = avg >= 7
+    ? `Your overall score of <strong>${avg}/10</strong> reflects a life that is genuinely well-balanced. The foundation is strong — the work now is about elevating specific areas from good to exceptional, and protecting what's working.`
+    : avg >= 5
+    ? `Your overall score of <strong>${avg}/10</strong> reflects a life that is functional but not yet flourishing. There is meaningful satisfaction in places, but also areas pulling the average down significantly. The good news: targeted effort in two or three areas can produce a dramatic shift.`
+    : `Your overall score of <strong>${avg}/10</strong> is an honest signal that your life currently demands more than it gives back. This is not a judgement — it is data. Awareness is the first and most important step. From here, you can begin to make intentional choices.`;
+
+  return `
+    <div class="analysis-block" style="border-color:rgba(167,139,250,0.25);">
+      <div class="ab-title" style="color:#a78bfa;">🌐 Overall Balance Reading</div>
+      <p style="color:#d1d5db; line-height:1.8;">${overallMsg}</p>
+      <div class="band-summary">
+        ${thriving.length ? `<div class="band-item" style="border-color:#34d399"><span style="color:#34d399">Thriving (7–10)</span><span>${thriving.map(a=>a.name.split(' ')[0]).join(', ')}</span></div>` : ''}
+        ${moderate.length ? `<div class="band-item" style="border-color:#fbbf24"><span style="color:#fbbf24">Moderate (4–6)</span><span>${moderate.map(a=>a.name.split(' ')[0]).join(', ')}</span></div>` : ''}
+        ${struggling.length ? `<div class="band-item" style="border-color:#f87171"><span style="color:#f87171">Needs attention (1–3)</span><span>${struggling.map(a=>a.name.split(' ')[0]).join(', ')}</span></div>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function wheelAreaBreakdownBlock(sorted, myValues) {
+  const valLabels = myValues.map(v => v.label);
+
+  const areaAnalysis = {
+    "Career & Purpose":     (s) => s >= 7 ? `Your career is a source of energy and meaning — a significant asset. Ensure you continue investing in it rather than taking it for granted.` : s >= 4 ? `Work is functional but not yet inspiring. Consider what one shift — in role, mindset, or how you bring your values to the work — might unlock.` : `Career dissatisfaction at this level is serious. It doesn't just affect work hours — it seeps into mood, health, and relationships. A conversation with a mentor, coach, or trusted peer is worth prioritising.`,
+    "Finances & Abundance": (s) => s >= 7 ? `Financial stability is quietly powering your peace of mind and decision-making freedom. Don't underestimate this foundation.` : s >= 4 ? `Financial stress may be a low-level background hum in your life. A clear plan — even a simple one — can dramatically reduce this cognitive load.` : `Financial pressure at this level is one of the heaviest burdens a person can carry. It constricts freedom and narrows thinking. One clear, honest step forward — no matter how small — matters enormously.`,
+    "Health & Vitality":    (s) => s >= 7 ? `Your body and mind are your foundation, and you're investing in them. This is the single most important area to protect as everything else grows.` : s >= 4 ? `You're functional, but not fully vital. Even moderate improvements in sleep, movement, or stress management can produce outsized improvements across every other area of life.` : `This score signals depletion. The body keeps the score — and it's telling you something important. Health is not a luxury to attend to 'later'. It is the infrastructure on which everything else runs.`,
+    "Relationships & Love": (s) => s >= 7 ? `Your closest relationship is a genuine source of warmth and support. Nurture it intentionally — it will compound positively over time.` : s >= 4 ? `There is connection here, but also friction or distance. Deep relationships require courageous conversations, not just more time together. What one honest conversation has been waiting to happen?` : `A low score here is emotionally costly in ways that often go unnamed. Loneliness and disconnection are among the most powerful suppressors of wellbeing. Reaching out — to a partner, a therapist, a trusted friend — is an act of courage, not weakness.`,
+    "Family & Home":        (s) => s >= 7 ? `Your home and family connections provide a stable, loving base. This kind of belonging is foundational to resilience in every other area.` : s >= 4 ? `Family bonds exist but may be strained or neglected. Even small, consistent gestures — a meal together, a genuine conversation — restore what busyness erodes.` : `Difficult family dynamics or a home environment that doesn't feel safe or nourishing creates persistent stress that doesn't clock off. Professional support — therapy, mediation, or coaching — is worth considering here.`,
+    "Personal Growth":      (s) => s >= 7 ? `You are actively investing in becoming who you want to be — intellectually, emotionally, and as a human being. This is rare and valuable.` : s >= 4 ? `Growth is happening, but inconsistently. You may sense a gap between who you are and who you could be. What one commitment — a book, a course, a practice — would begin to close it?` : `When growth stagnates completely, a quiet restlessness settles in. You may feel like you're going through the motions. This is your signal that you need a new challenge, a new teacher, or a new environment.`,
+    "Fun & Recreation":     (s) => s >= 7 ? `You make genuine room for play, rest, and joy — and this is not a small thing. It is what makes your energy sustainable and your life worth living.` : s >= 4 ? `Fun exists but it's rare, or it feels slightly guilty. Permission to rest and play without a productivity justification is something many driven people need to consciously grant themselves.` : `Chronic absence of joy and play is one of the earliest warning signs of approaching burnout. Recreation is not the opposite of productivity — it is what makes productivity sustainable. What did you used to love doing, just for the sake of it?`,
+    "Spirituality & Peace": (s) => s >= 7 ? `Your inner life is anchored and nourished. This quiet strength will support you through whatever life brings.` : s >= 4 ? `You sense there is more depth available — moments of peace arise but aren't yet consistent. A simple daily practice, even five quiet minutes, can begin to shift this.` : `A disconnection from inner peace tends to manifest everywhere — as reactivity, restlessness, or a pervasive sense that something is missing. This is worth taking seriously. Explore what grounds you: nature, stillness, creativity, community, faith.`,
+  };
+
+  let html = `<div class="analysis-block" style="border-color:rgba(96,165,250,0.25);">
+    <div class="ab-title" style="color:#60a5fa;">📊 Area-by-Area Coaching Analysis</div>
+    <p class="ab-intro">A honest, compassionate reading of each life area — from your highest to your lowest:</p>`;
+
+  sorted.forEach(a => {
+    const fn = areaAnalysis[a.name];
+    const text = fn ? fn(a.score) : `Score: ${a.score}/10.`;
+    const band = a.score >= 7 ? {label:'Thriving',color:'#34d399'} : a.score >= 4 ? {label:'Moderate',color:'#fbbf24'} : {label:'Needs attention',color:'#f87171'};
+    const valMatch = valLabels.filter(vl => a.relatedValues && a.relatedValues.includes(vl));
+    html += `
+      <div class="area-analysis-row">
+        <div class="aar-header">
+          <span class="aar-name" style="color:${a.color}">${a.name}</span>
+          <span class="aar-score" style="color:${band.color}">${a.score}/10 · ${band.label}</span>
+        </div>
+        <p class="aar-text">${text}</p>
+        ${valMatch.length ? `<div class="aar-values">Your value of <strong>${valMatch.join(', ')}</strong> lives here — honour it.</div>` : ''}
+      </div>
+    `;
+  });
+
+  html += `</div>`;
+  return html;
+}
+
+function rippleEffectBlock(lowest, scoredAreas) {
+  return `
+    <div class="analysis-block" style="border-color:rgba(251,191,36,0.3);">
+      <div class="ab-title" style="color:#fbbf24;">🌊 The Ripple Effect</div>
+      <p style="color:#d1d5db; line-height:1.8;">
+        Your lowest-scoring area — <strong style="color:${lowest.color}">${lowest.name} (${lowest.score}/10)</strong> — doesn't just affect that domain alone.
+        ${lowest.ripple || `Research consistently shows that neglected life areas create ripple effects across adjacent domains, quietly draining energy and satisfaction from areas that would otherwise be strong.`}
+      </p>
+      <p style="color:#d1d5db; line-height:1.8; margin-top:10px;">
+        This is not about blame or pressure — it is about understanding where your highest-leverage opportunity lies.
+        A meaningful improvement in <strong>${lowest.name}</strong> is likely to produce positive shifts in two or three other areas simultaneously.
+      </p>
+    </div>
+  `;
+}
+
+function actionPlanBlock(lowest, moderate, myValues) {
+  const v0 = myValues[0]?.label || 'your values';
+  const v1 = myValues[1]?.label || 'growth';
+
+  const steps = [
+    { icon: '🎯', title: 'Your 30-Day Focus', text: `Concentrate the majority of your intentional growth energy on <strong>${lowest.name}</strong>. One area at a time, worked on consistently, creates the most lasting change.` },
+    { icon: '🔗', title: 'The Values Bridge', text: `Each morning, ask: <em>"How can my value of ${v0} show up in ${lowest.name.toLowerCase()} today?"</em> Write the answer in a sentence. This small act builds the bridge between who you are and how you live.` },
+    { icon: '📅', title: 'The Non-Negotiable Appointment', text: `Schedule one specific action for ${lowest.name.toLowerCase()} in your calendar this week — and treat it with the same respect you would give a meeting with someone you deeply admire.` },
+    { icon: '👥', title: 'Accountable Voice', text: `Tell one person — a friend, partner, coach, or colleague — your intention for ${lowest.name.toLowerCase()}. Research shows that verbalised commitments with a witness are far more likely to be kept.` },
+    { icon: '📈', title: 'Weekly Check-In', text: `Every Sunday, re-rate your ${lowest.name.toLowerCase()} from 1–10 and note one thing that's working and one thing to adjust. Progress is rarely linear — what matters is the direction.` },
+  ];
+
+  if (moderate.length > 0) {
+    steps.push({ icon: '⚡', title: `Secondary Focus: ${moderate[0].name}`, text: `After establishing momentum in ${lowest.name.toLowerCase()}, consider directing attention to <strong>${moderate[0].name} (${moderate[0].score}/10)</strong>. Moving a moderate score to strong often produces the most visible improvement in life satisfaction.` });
+  }
+
+  return `
+    <div class="analysis-block" style="border-color:rgba(52,211,153,0.3);">
+      <div class="ab-title" style="color:#34d399;">🚀 Your Action Plan</div>
+      <p class="ab-intro">Concrete, values-aligned steps to begin shifting your lowest area — starting this week:</p>
+      ${steps.map(s => `
+        <div class="action-row">
+          <span class="action-icon">${s.icon}</span>
+          <div>
+            <div class="action-title">${s.title}</div>
+            <div class="action-text">${s.text}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+buildSortGrid();
+buildWheelAreas();
+</script>
+</body>
+</html>
